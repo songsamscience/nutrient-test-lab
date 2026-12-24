@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="version" content="1.1">
+<meta name="version" content="1.2">
 <meta name="description" content="홈판과 시험관에 음식물을 넣고 아이오딘-아이오딘화 칼륨 용액·뷰렛 용액·수단 Ⅲ 용액·베네딕트 용액을 떨어뜨려 색 변화로 녹말·단백질·지방·당을 찾는 중학교 과학 가상실험실">
 <meta property="og:title" content="송쌤과학 가상실험실 | 음식물에 들어 있는 영양소 검출하기">
 <meta property="og:description" content="같은 용액을 떨어뜨렸는데 왜 옆 칸만 색이 변할까요? 홈판 열두 칸을 색 지도로 채우며 음식물 속 영양소를 찾아요">
@@ -367,6 +367,8 @@ figure.mini{margin:0;position:sticky;top:8px;border:1px solid var(--line-1);bord
 .hintp,.modelp,.revp{margin-top:8px;padding:10px 12px;border-radius:var(--r-2);font:400 15px/1.65 var(--font-ui)}
 .hintp{background:var(--warn-soft)}
 .hintp p,.modelp p{margin:0}
+.hintp .hint-more{margin-top:8px}
+.hintp .hint2{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-1);outline:none}
 .hintp small{display:block;margin-top:4px;color:var(--text-2);font-size:12px}
 .modelp{background:var(--ok-soft)}
 .modelp h4,.revp h4{margin:0 0 4px;font:800 13px/1.3 var(--font-ui)}
@@ -543,6 +545,24 @@ table.rec tr.fresh td{animation:fresh .9s var(--ease-out)}
 .dh-arrow .head{fill:#0F4C8A;stroke:#fff;stroke-opacity:.85;stroke-width:1.5}
 @keyframes dhFlow{to{stroke-dashoffset:-14}}
 @media (prefers-reduced-motion:reduce){.dh-arrow .line{animation:none}}
+
+/* ── 6-3 추가: 쓸개즙 · 물 · 무기염류 · 암죽관 표식 (6-3 설계서 8절, 2026-12-24). 6-7이 이어 쓴다.
+   영양소 · 소화효소 색은 6-1 · 6-2 블록의 것을 그대로 쓴다. 색만으로 나누지 않고 모양(홈 없는 캡슐 · 물결 · 마름모 · 가운데 막대)과 이름을 늘 함께 쓴다 ── */
+:root{ --dj-bile:#66700F; --dj-water:#1F6FA8; --dj-mineral:#56677A; --dj-lacteal:#7D6A1F; }
+:root[data-theme="dark"]{ --dj-bile:#C9D46A; --dj-water:#8CC8F0; --dj-mineral:#B8C4CF; --dj-lacteal:#E3CF7A; }
+
+/* ── 6-6 추가: 물 · 무기염류 표식, 확대 창의 두 칸과 벽, 관 속 액체 · 오줌, 검사지 색 (6-6 설계서 8절, 2026-12-24). 6-7이 이어 쓴다.
+   두 테마 공통(밝은 판과 그림 위에서만 쓴다). 색만으로 나누지 않고 모양(빈 고리 · 십자) · 자리 · 단계 글자를 늘 함께 쓴다 ── */
+:root{
+  --kd-water:#1F7FA8; --kd-salt:#5B6770; --kd-blood-bg:#F6DCDD; --kd-fluid-bg:#F7EFC2; --kd-wall:#B06F66;
+  --kd-filtrate:#E6CF62; --kd-urine:#C9920E; --kd-strip:#F3F1EA;
+  --kd-glu-0:#9ADBD2; --kd-glu-1:#93A135; --kd-glu-2:#74431D;
+  --kd-pro-0:#F2E07A; --kd-pro-1:#98B83A; --kd-pro-2:#3A8257;
+}
+
+/* ── 6-7 추가: 에너지 표시 칸 · 멈춘 기관계 (6-7 설계서 8절, 2026-12-24). 불꽃 · 번개 꼴을 쓰지 않고 칸 수와 글자를 늘 함께 쓴다 ── */
+:root{ --cr-energy:#E8891A; --cr-energy-line:#7A4300; --cr-energy-off:rgba(120,120,120,.35); --cr-stop:#6B7480; }
+:root[data-theme="dark"]{ --cr-energy:#FFA63D; --cr-energy-line:#3A2100; --cr-stop:#A8B2BD; }
 
 /* 6-1 영양소 검출 — 이 실험실만의 규칙(.nt-). 실험대 색은 두 테마 공통(unit6.css 「6-1 추가」) */
 :root{--focus-stage:#0F4C8A}
@@ -1059,6 +1079,7 @@ const SS = (() => {
     store.set('screen', id);
     if (CFG.onScreen) CFG.onScreen(id, prev);
     fitTop();   // 고른 탭은 굵은 글자라 폭이 바뀜
+    if (prev !== id) { const mn = document.querySelector('main.app'); if (mn) mn.scrollTop = 0; }   // 휴대폰: 앞 탭에서 굴린 자리가 남지 않게
     if (CFG.onResize) requestAnimationFrame(CFG.onResize);
   }
   function tabBadge(id, text) {
@@ -1793,8 +1814,9 @@ svg .drag-target.drag-over{stroke-dasharray:none;stroke-width:3}
   return { make, history, coach, get active() { return active; } };
 })();
 
-/* ═══════ 송쌤과학 중2 가상실험실 공통 부품 v3.0 — 탐구 질문 (전역 Quest, §9) ═══════
+/* ═══════ 송쌤과학 중2 가상실험실 공통 부품 v3.1 — 탐구 질문 (전역 Quest, §9) ═══════
    shell_v3.js(SS) 다음에 넣는다. SS.init을 부른 뒤에 Quest.create를 부른다(store가 실험실 id를 알아야 한다).
+   v3.1: 힌트 글에 「<br><b>그래도 어렵다면</b>」이 있으면 그 뒤는 ‘한 단계 더 보기’를 눌러야 보인다(한 번에 다 보이면 단계로 좁혀지지 않음).
    정책: 힌트는 잠그지 않음 · min자 이상 쓰면 모범 답안 단추 활성 · 확인창 · 열면 처음 답안 readonly 잠금 + 다시 쓰기 칸.
    const quest = Quest.create({ mount, key:'q', min:20, lead, questions:[{id,title,q,hint,model}], minis:{[id]:{title,how,ar,make,controls,act,sync}}, onProgress, onReport });
    반환: { render(), step(dt), progress(), items(), data(), wipe(), figSvg(qid), questions, open(qid) } */
@@ -1814,6 +1836,11 @@ const Quest = (() => {
     const progress = () => Q.filter(q => len(answers[q.id]) >= MIN).length;
 
     /* ── 그리기 ── */
+    function hintHtml(q) {
+      const m = String(q.hint).split(/\s*<br>\s*(?=<b>그래도 어렵다면<\/b>)/);
+      if (m.length < 2) return `<p>${q.hint}</p>`;
+      return `<p>${m[0]}</p><button type="button" class="btn small hint-more" data-hint2="${q.id}" aria-controls="${P}hint2-${q.id}">한 단계 더 보기</button><p class="hint2" id="${P}hint2-${q.id}" tabindex="-1" hidden>${m.slice(1).join('<br>')}</p>`;
+    }
     function cardHtml(q, i) {
       const M = minis[q.id], id = q.id;
       return `<details class="qcard" id="${P}card-${id}" data-q="${id}" ${i === 0 ? 'open' : ''}>
@@ -1827,7 +1854,7 @@ const Quest = (() => {
           <textarea id="${P}ans-${id}" data-ans="${id}" rows="5" placeholder="관찰한 내용을 바탕으로 내 문장으로 설명해 보세요. (두세 문장이면 충분합니다)"></textarea>
           <div class="arow"><span class="cnt num" id="${P}cnt-${id}">0자</span><span class="lockline" id="${P}lk-${id}" hidden>🔒 처음 답안은 그대로 남겨 두었어요. 아래 다시 쓰기 칸에 새로 정리해 보세요.</span></div>
           <div class="abtns"><button class="btn small" data-hint="${id}" aria-expanded="false" aria-controls="${P}hint-${id}">💡 힌트 보기</button><button class="btn small" data-model="${id}" aria-controls="${P}model-${id}">📖 모범 답안 보기</button></div>
-          <div class="hintp" id="${P}hint-${id}" hidden><p>${q.hint}</p><small>힌트는 답안을 잠그지 않아요.</small></div>
+          <div class="hintp" id="${P}hint-${id}" hidden>${hintHtml(q)}<small>힌트는 답안을 잠그지 않아요.</small></div>
           <div class="modelp" id="${P}model-${id}" hidden><h4>모범 답안 · 이렇게 쓰면 좋아요</h4><p>${q.model}</p></div>
           <div class="revp" id="${P}revp-${id}" hidden><h4>✏️ 모범 답안을 보고 다시 쓰기</h4><p class="revnote">처음 쓴 답안은 그대로 남습니다. 모범 답안과 견주어 빠뜨린 내용을 채워 내 문장으로 다시 정리해 보세요.</p>
             <textarea id="${P}rv-${id}" data-rv="${id}" rows="4" placeholder="모범 답안에서 새로 알게 된 내용을 넣어 다시 써 보세요." aria-label="${i + 1}번 다시 쓴 답안"></textarea><span class="cnt num" id="${P}rcnt-${id}">0자</span></div>
@@ -1951,6 +1978,7 @@ const Quest = (() => {
         if (!p.hidden && !hints[d.hint]) { hints[d.hint] = true; store.set(SK.hints, hints); syncCard(d.hint); }
         return;
       }
+      if (d.hint2) { const p = $m(`#${P}hint2-${d.hint2}`); p.hidden = false; t.hidden = true; p.focus({ preventScroll: true }); return; }
       if (d.model) { askModel(d.model); return; }
       if (t.hasAttribute('data-mini-reset')) { const f = t.closest('.mini'); if (f) miniReset(f.dataset.q); return; }
       if (d.mini && t.tagName === 'BUTTON') { const f = t.closest('.mini'); if (f) miniAct(f.dataset.q, d.mini, d.v != null ? d.v : null, t); return; }
@@ -2423,10 +2451,11 @@ const DropperHand = (() => {
     function take(s, at) {
       if (hand && src === s) { hand.g.style.opacity = ''; return; }
       const job = cur; clear(); cur = job; src = s; hand = hold(o.layer(), o.H(), o.fill(s)); fade = 0; const b = bot(s);
-      if (b) { b.out(true); hand.to(b.home.x, b.home.y, b.home.h / o.H(), 0); }
+      if (b) { b.out(true); hand.to(b.home.x, b.home.y, b.home.h / o.H(), b.home.r || 0); }   // home.r = 비스듬히 꽂힌 각도(비커 등), 없으면 0
       else { const r = (at && at.rot) || 0; hand.to(at ? at.x + (r ? 14 : 0) : 0, at ? at.y - 16 : 0, 1, r); hand.g.style.opacity = 0; }
     }
     function next() {
+      if (jobs.length && hand && src !== jobs[0].src && bot(src)) { cur = null; if (mode !== 'back') { mode = 'back'; t = 0; from = Object.assign({}, hand.pos); } return; }   // 다른 스포이트로 바꿀 때는 들고 있던 것부터 꽂는다(손이 순간 이동하지 않게)
       cur = jobs.shift() || null; if (!cur) { mode = hand ? 'back' : ''; t = 0; if (hand) from = Object.assign({}, hand.pos); return; }
       cur.k = 0; cur.up = 0; take(cur.src, cur); hand.press(false); if (!cur.pour) hand.level(1); from = Object.assign({}, hand.pos); mode = 'fly'; t = 0;
       fly = cur.demo ? 0.8 : dist(from, cur) < 8 ? 0.05 : bot(cur.src) || from.k !== 1 ? 0.28 : 0.2;
@@ -2449,7 +2478,7 @@ const DropperHand = (() => {
       still(j) { jobs = []; cur = null; take(j.src, j); hand.g.style.opacity = ''; hand.to(j.x, j.y, 1, j.rot || 0); hand.press(true); mode = 'still'; t = 0; },
       grab(s) { held = s; flush(); clear(); take(s, { x: 0, y: 0 }); hand.g.style.opacity = ''; hand.press(false); hand.level(1); mode = 'drag'; },
       /* 끄는 중에 화면을 돌리거나 결과를 저장해 손이 지워졌으면 다시 쥔다 */
-      drag(x, y, r = 0) { if (mode !== 'drag' && held !== null) q.grab(held); if (mode === 'drag') hand.to(x, y, 1, r); },
+      drag(x, y, r = 0, k = 1) { if (mode !== 'drag' && held !== null) q.grab(held); if (mode === 'drag') hand.to(x, y, k, r); },
       back() { held = null; if (mode !== 'drag') return; if (RED) { clear(); return; } mode = 'back'; t = 0; from = Object.assign({}, hand.pos); },
       /* 손짓 시범 — 상태도 방울도 만들지 않는다 */
       demo(j) { if (mode || RED) return false; jobs.push(Object.assign({}, j, { demo: true, n: 1, k: 0 })); next(); return true; },
@@ -2474,9 +2503,9 @@ const DropperHand = (() => {
           hand.press(on); if (t > FIRST + GAP * (n - 1) + g * 0.62 + (cur.pour || cur.demo ? 0.12 : 0)) next();
         } else if (mode === 'back') {
           const b = bot(src), f = c01(t / (b ? 0.3 : 0.24)), e = io(f); hand.press(false);
-          if (b) hand.to(from.x + (b.home.x - from.x) * e, from.y + (b.home.y - from.y) * e - Math.min(20, dist(from, b.home) * 0.1) * Math.sin(Math.PI * f), from.k + (b.home.h / o.H() - from.k) * e, from.r * (1 - e));
+          if (b) hand.to(from.x + (b.home.x - from.x) * e, from.y + (b.home.y - from.y) * e - Math.min(20, dist(from, b.home) * 0.1) * Math.sin(Math.PI * f), from.k + (b.home.h / o.H() - from.k) * e, from.r + ((b.home.r || 0) - from.r) * e);
           else { hand.to(from.x, from.y - 14 * e, 1, from.r); hand.g.style.opacity = P(1 - f); }
-          if (f >= 1) clear();
+          if (f >= 1) { clear(); if (jobs.length) next(); }
         }
       },
       get src() { return src; }, get mode() { return mode; }, get pos() { return hand && hand.pos; }, get demoing() { return !!(cur && cur.demo); }, get busy() { return !!(hand || jobs.length || drops.length); },
@@ -2545,19 +2574,19 @@ const Model = (() => {
     const rows = cells.map((row, r) => { const n = row.filter(x => x.dropped).length; return { r, reagent: cfg.ROWS[r], key: N.KEY_OF[cfg.ROWS[r]], n, filled, complete: n === filled && filled > 0, ready: n === filled && row.every(x => !x.food || x.ready) }; });
     const tb = S.tubes.filter((t, c) => foods[c]), wet = tb.filter(t => t.b);
     const inBath = tb.filter(t => t.at === 'bath');
-    const heat = { any: wet.length > 0, inBath: inBath.length, running: inBath.some(t => t.heat < 1), need: wet.some(t => t.heat < 1 && t.at !== 'bath'), done: wet.length > 0 && wet.every(t => t.heat >= 1), low: inBath.length ? Math.min(...inBath.map(t => t.heat)) : 0 };
+    const heat = { any: wet.length > 0, wet: wet.length, ok: wet.filter(t => t.heat >= 1).length, inBath: inBath.length, running: inBath.some(t => t.heat < 1), need: wet.some(t => t.heat < 1 && t.at !== 'bath'), done: wet.length > 0 && wet.every(t => t.heat >= 1), low: inBath.length ? Math.min(...inBath.map(t => t.heat)) : 0 };
     return { foods, filled, cells, rows, heat };
   }
 
   /* 01 — 다음에 할 일 */
   function refGuide(v, S, ui) {
-    if (ui.found) return { k: 'found', id: ui.found };
     const open = v.rows.filter(x => !S.known[x.reagent]);
+    if (ui.found) return { k: 'found', id: ui.found, nr: open.length ? open[0].r : null, all: !open.length };
     if (!open.length) return { k: v.heat.inBath ? 'takeOut' : 'done' };
     const cur = open.find(x => x.n > 0 && !x.complete) || open.find(x => x.complete) || open[0], r = cur.r;
     if (cur.n === 0) return { k: 'start', r };
     if (!cur.complete) return { k: 'dropping', r, n: cur.n, of: 4 };
-    if (r === 3 && !cur.ready) return v.heat.running ? { k: 'heating', h: v.heat.low } : { k: 'needHeat' };
+    if (r === 3 && !cur.ready) return v.heat.running ? { k: 'heating', h: v.heat.low } : { k: 'needHeat', n: v.heat.ok, of: v.heat.wet };
     if (r === 3 && v.heat.inBath) return { k: 'takeOut' };
     return { k: 'ask', r };
   }
@@ -2569,8 +2598,8 @@ const Model = (() => {
     const part = v.rows.find(x => x.n > 0 && !x.complete) || v.rows.find(x => !x.complete);
     if (part) return { k: part.n ? 'dropping' : 'dropNext', r: part.r, n: part.n, of: v.filled };
     if (v.heat.running) return { k: 'heating', h: v.heat.low };
-    if (v.heat.need) return { k: 'needHeat' };
-    if (v.heat.inBath) return { k: 'takeOut' };
+    if (v.heat.need) return { k: 'needHeat', n: v.heat.ok, of: v.heat.wet };
+    if (v.heat.inBath && v.judged < v.filled * 4) return { k: 'takeOut' };   // 담근 채로 모두 판정했으면 꺼내라는 말 대신 견주기를 안내한다
     const done = v.cols.find(x => x.complete && !x.locked && x.c > 0) || v.cols.find(x => x.complete && !x.locked);
     if (done && !v.cols.some(x => x.food && x.judged > 0 && !x.complete)) return { k: 'colDone', food: done.food };
     if (v.judged === v.filled * 4) return { k: 'allDone' };
@@ -2627,7 +2656,13 @@ const Model = (() => {
     for (let k = 1; k < 4; k++) { const x = view.cells[r][(c + k) % 4]; if (x.canJudge && !x.mine) return { r, c: x.c }; }
     return null;
   }
-  return { CONFIG, id, tube0, refState, testState, initialState, derive, clock, clockMax, nextInRow, same };
+  /* 줄이 끝나면 아래 줄의 판정하지 않은 첫 칸 — 모두 판정했으면 null */
+  function nextCell(view, r, c) {
+    const a = nextInRow(view, r, c); if (a) return a;
+    for (let k = 1; k <= 4; k++) { const x = view.cells[(r + k) % 4].find(q => q.canJudge && !q.mine); if (x) return { r: x.r, c: x.c }; }
+    return null;
+  }
+  return { CONFIG, id, tube0, refState, testState, initialState, derive, clock, clockMax, nextInRow, nextCell, same };
 })();
 
 /* ═══════ 6-1 영양소 검출 — 장면 (전역 Scenes) ═══════
@@ -3028,7 +3063,7 @@ const Scenes = (() => {
 })();
 
 /* ═══════ 6-1 영양소 검출 — 화면 글 전부 ═══════ */
-const APP_VERSION = '1.1', APP_DATE = '2026-12-24';
+const APP_VERSION = '1.2', APP_DATE = '2026-12-24';
 const TITLE = '음식물에 들어 있는 영양소 검출하기';
 const ROW_KO = ['첫째 줄', '둘째 줄', '셋째 줄', '시험관 줄'];
 const infoOf = r => Nutrients.INFO[Nutrients.KEYS[r]], shortOf = r => Indicator.info(Model.CONFIG.ROWS[r]).short;
@@ -3046,7 +3081,7 @@ const GUIDE = {
     if (g.k === 'start') return fresh ? `스포이트를 끌어 홈판의 칸 위에 놓으면 용액이 떨어져요.${small(`${infoOf(r).use}부터 ${ROW_KO[r]} 네 칸에 떨어뜨려 보세요. 병을 눌러도 돼요.`, true)}` : r === 3 ? '베네딕트 용액 스포이트를 끌어 시험관 네 개에 떨어뜨려요. 그다음 뜨거운 물에 담가요.' : `${infoOf(r).use} 스포이트를 끌어 ${ROW_KO[r]} 네 칸에 떨어뜨려 보세요.`;
     if (g.k === 'dropping') return `같은 용액을 네 칸에 똑같이 2방울씩. <span class="num">(${g.n}/${g.of})</span>`;
     if (g.k === 'ask') return `네 칸 가운데 색이 달라진 칸을 눌러 보세요.`;
-    if (g.k === 'found') { const f = fshort(Model.CONFIG.STD[Model.CONFIG.ROWS.indexOf(g.id)]), a = Indicator.info(g.id).after; return `${Indicator.info(g.id).short}은 ${f}에서만 ${a}${euro(a)} 변했어요. 기준 색으로 저장했어요.`; }
+    if (g.k === 'found') { const f = fshort(Model.CONFIG.STD[Model.CONFIG.ROWS.indexOf(g.id)]), a = Indicator.info(g.id).after; return `${Indicator.info(g.id).short}은 ${f}에서만 ${a}${euro(a)} 변했어요. ${g.nr != null ? `기준 색으로 저장했어요. 다음은 ${infoOf(g.nr).use} 차례예요.` : g.all ? '기준 색 네 쌍을 모두 만들었어요. 02에서 음식물을 검사해 보세요.' : '기준 색으로 저장했어요.'}`; }
     if (g.k === 'done') return '기준 색 네 쌍을 모두 만들었어요. 02에서 음식물을 검사해 보세요.';
     return heatText(g);
   },
@@ -3058,14 +3093,14 @@ const GUIDE = {
     if (g.k === 'dropping') return `${shortOf(r)}을 ${ROW_KO[r]} ${['', '한', '두', '세', '네'][g.of]} 칸에 똑같이 2방울씩. <span class="num">(${g.n}/${g.of})</span>`;
     if (g.k === 'judge') return `칸을 누르고 기준 색과 견주어 판정해요. <span class="num">(판정 ${g.n}/${g.of})</span>`;
     if (g.k === 'colDone') return `${fshort(g.food)} 줄을 모두 판정했어요. 결과 견주기를 눌러 대표 결과와 견주어 보세요.`;
-    if (g.k === 'compared') return g.cols.map(c => c.text).join('<br>');
+    if (g.k === 'compared') return `${g.cols.map(c => c.text).join('<br>')}${small('결과 저장으로 남기거나 다른 음식물로 바꾸어 검사해 보세요. 다 했으면 03 탐구 질문으로 가요.')}`;
     if (g.k === 'allDone') return '모든 칸을 판정했어요. 결과 저장으로 남기거나 다른 음식물로 바꾸어 검사해 보세요.';
     return heatText(g);
   },
 };
 function heatText(g) {
   if (g.k === 'heating') return `데우는 중이에요. <span class="num">${Model.clock(g.h)} / ${Model.clockMax}</span>`;
-  if (g.k === 'needHeat') return '베네딕트 용액을 넣은 시험관을 끌어 뜨거운 물에 담가요. 시험관을 눌러도 돼요.';
+  if (g.k === 'needHeat') return g.n ? `나머지 시험관도 끌어 뜨거운 물에 담가요. 모두 데워야 견줄 수 있어요. <span class="num">(${g.n}/${g.of})</span>` : '베네딕트 용액을 넣은 시험관을 모두 끌어 뜨거운 물에 담가요. 시험관을 눌러도 돼요.';
   return '6분이 지났어요. 시험관을 꺼내 색을 견주어 보세요.';
 }
 const MSG = {
@@ -3078,6 +3113,8 @@ const MSG = {
   full: '세로줄이 꽉 찼어요. 음식물을 빼고 다시 놓아요.',
   tongs: '뜨거운 시험관은 집게로 잡아요.',
   needHeat: h => `베네딕트 용액은 데운 뒤에 판정해요. 지금 ${Model.clock(h)} / ${Model.clockMax}`,
+  heatRest: '이 시험관은 다 데웠어요. 나머지 시험관도 뜨거운 물에 담가 모두 데운 뒤에 견주어요.',
+  predictFirst: f => `먼저 ${fshort(f)}에 들어 있을 영양소를 예상해요. ‘예상 없이 넘어가기’를 눌러도 돼요.`,
   needDrop: '검출 용액을 먼저 떨어뜨려요.',
   wrong: name => `그 칸은 ${name} 그대로예요. 색이 달라진 칸을 찾아보세요.`,
   rowFirst: '네 칸에 모두 떨어뜨린 뒤 견주어 보세요.',
@@ -3121,9 +3158,9 @@ const MINI_TEXT = {
 };
 const QUESTIONS = [
   {
-    id: 'q1', title: '증류수 칸은 왜 둘까',
-    q: '뷰렛 용액을 증류수 칸과 두유 칸에 똑같이 2방울씩 떨어뜨려 보세요. 두 칸의 색은 어떻게 달랐나요? 관찰한 사실과, 증류수 칸을 함께 두는 까닭을 쓰세요.',
-    hint: '<b>먼저</b> 간이 실험에서 <b>칸 두 개를 모두 눌러</b> 색을 나란히 보세요.<br><b>그래도 어렵다면</b> 두 칸에서 다른 것은 음식물 하나뿐이에요. 증류수 칸의 색은 용액만 있을 때의 색이에요.',
+    id: 'q1', title: '증류수 칸을 함께 두는 까닭',
+    q: '뷰렛 용액을 증류수 칸과 두유 칸에 똑같이 2방울씩 떨어뜨려 보세요. 두 칸의 색이 각각 어떻게 되었는지 쓰고, 증류수 칸이 필요한 까닭을 한 문장으로 덧붙이세요.',
+    hint: '<b>먼저</b> 간이 실험에서 <b>칸 두 개를 모두 눌러</b> 색을 나란히 보세요.<br><b>그래도 어렵다면</b> 두 칸에서 같은 것과 다른 것을 하나씩 찾아보세요. 증류수 칸이 없으면 무엇을 알 수 없을까요?',
     model: '증류수 칸은 <mark>연한 푸른색 그대로</mark>였고 두유 칸만 <mark>보라색</mark>으로 변했다. 용액과 방울 수는 같고 음식물만 달랐으므로 색 변화는 두유에 들어 있는 <mark>단백질</mark> 때문이다. 증류수 칸은 변화가 없을 때의 색을 보여 주어 견주는 기준이 된다.',
   },
   {
@@ -3134,9 +3171,9 @@ const QUESTIONS = [
   },
   {
     id: 'q3', title: '맛보지 않고 구별하기',
-    q: '컵 가와 나에는 탄산수와 사이다가 하나씩 들어 있고 겉모습은 똑같아요. 맛보지 않고 구별하려면 어떤 검출 용액을 어떻게 써야 할까요? 먼저 예상을 쓰고, 간이 실험으로 확인한 뒤 고쳐 쓰세요.',
-    hint: '<b>먼저</b> 사이다에는 단맛을 내는 당이 들어 있어요. <b>용액 고르기에서 당을 찾는 용액</b>을 골라요.<br><b>그래도 어렵다면</b> 떨어뜨리기만 하면 색이 변하지 않아요. <b>「뜨거운 물에 담그기」</b>를 눌러요.',
-    model: '두 시험관에 <mark>베네딕트 용액</mark>을 넣고 <mark>뜨거운 물에 담가</mark> 데운다. <mark>황적색</mark>으로 변한 나에는 포도당 같은 당이 들어 있으므로 사이다이고, 푸른색 그대로인 가는 탄산수이다.',
+    q: '컵 가와 나에는 탄산수와 단맛이 나는 사이다가 하나씩 들어 있고 겉모습은 똑같아요. 맛보지 않고 구별하려면 어떤 검출 용액을 어떻게 써야 할까요? 먼저 예상을 쓰고, 간이 실험으로 확인한 뒤 고쳐 쓰세요.',
+    hint: '<b>먼저</b> 01의 기준 색에서 당을 찾는 용액을 확인하고, <b>용액 고르기</b>에서 그 용액을 골라요.<br><b>그래도 어렵다면</b> 떨어뜨리기만 하면 색이 변하지 않아요. <b>「뜨거운 물에 담그기」</b>를 눌러요.',
+    model: '두 시험관에 <mark>베네딕트 용액</mark>을 넣고 <mark>뜨거운 물에 담가</mark> 데운다. <mark>황적색</mark>으로 변한 나에는 포도당 같은 당이 들어 있으므로 사이다이고, 푸른색 그대로인 가는 탄산수이다. (예상과 달랐다면 무엇이 달랐는지도 쓴다.)',
   },
 ];
 const MINIS = {
@@ -3165,8 +3202,8 @@ function theoryHtml() {
   const row = (k, change) => { const I = Nutrients.INFO[k], c = C[I.reagent], inf = Indicator.info(I.reagent); return `<tr><th scope="row">${shapeSvg(k)}<span>${Nutrients.fullHtml(k)}</span></th><td><b>${inf.short}</b>${inf.name !== inf.short ? `<small>${inf.name}</small>` : ''}</td><td>${swatch(c.before, inf.before)}<span class="ar">→${change || ''}</span>${swatch(c.after, k === 'fat' ? '지방층이 선홍색' : inf.after)}</td></tr>`; };
   return `<article class="tcard"><h3>영양소와 검출 용액</h3><table class="nt-tt"><thead><tr><th scope="col">영양소</th><th scope="col">검출 용액</th><th scope="col">색 변화</th></tr></thead><tbody>${row('starch')}${row('protein')}${row('fat')}${row('sugar', ' (가열)')}</tbody></table>
     <p class="link">검출 용액마다 찾는 영양소가 정해져 있어요.</p></article>
-  <article class="tcard"><h3>증류수 칸은 왜 둘까</h3><p>증류수에는 영양소가 없어요. 증류수 칸의 색이 「변하지 않았을 때의 색」이라서, 옆 칸이 변했는지 견줄 수 있어요.</p></article>
-  <article class="tcard"><h3>베네딕트 용액은 데워야 해요</h3><p>당이 있어도 데우지 않으면 푸른색 그대로예요. 베네딕트 용액은 포도당, 엿당 같은 당을 검출해요. 과당·젖당도 찾아요. 설탕과는 반응하지 않아요.</p><p>사이다가 황적색으로 변하는 것은 과당·포도당이 들어 있기 때문이에요(제품에 따라 다를 수 있어요).</p></article>
+  <article class="tcard"><h3>증류수 칸을 함께 두는 까닭</h3><p>증류수에는 영양소가 없어요. 증류수 칸의 색이 「변하지 않았을 때의 색」이라서, 옆 칸이 변했는지 견줄 수 있어요.</p></article>
+  <article class="tcard"><h3>베네딕트 용액은 데워야 해요</h3><p>당이 있어도 데우지 않으면 푸른색 그대로예요. 베네딕트 용액은 포도당, 엿당 같은 당을 검출해요. 과당·젖당도 찾아요. 설탕과는 반응하지 않아요.</p><p>음료에 따라 들어 있는 당이 달라 색도 다를 수 있어요.</p></article>
   <article class="tcard"><h3>수단 Ⅲ 용액은 지방에 녹아요</h3><p>물에는 잘 녹지 않고 지방에 녹아서, 지방이 있으면 위에 뜬 지방층이 선홍색이 돼요.</p></article>
   <article class="tcard"><h3>색이 옅을 때</h3><p>영양소가 조금 들어 있으면 색이 옅게 변해요. 기준 색 두 칸 사이의 색이면 △로 적어요.</p></article>
   <article class="tcard"><h3>영양소 모형</h3><div class="nt-shapes">${Nutrients.KEYS.map(k => `<div>${shapeSvg(k, 56, k === 'sugar' ? 2 : undefined)}<b>${Nutrients.fullHtml(k)}</b><span>${{ starch: '이어진 육각 구슬', protein: '여러 색 구슬 사슬', fat: '큰 방울', sugar: '육각 구슬 한두 개' }[k]}</span></div>`).join('')}</div><p>모형은 실제 모양이 아니라 구별하려고 정한 그림이에요.</p>
@@ -3279,15 +3316,17 @@ function tapCell(m, r, c) {
   select(m, r, c);
   if (m === 'ref') answer(r, c, x);
 }
-function select(m, r, c) { st.sel[m] = { r, c }; calm(m); touch(true); setTimeout(() => reveal(m), 60); }
+function select(m, r, c) {
+  if (m === 'test') { const f = derive().test.pending; if (f) { say('test', MSG.predictFirst(f)); return; } }   // 예상할 차례에는 예상 창을 그대로 둔다
+  st.sel[m] = { r, c }; calm(m); touch(true); setTimeout(() => reveal(m), 60); }
 /* 01 — 색이 달라진 칸 맞히기 */
 function answer(r, c, x) {
   const id = CFG.ROWS[r]; if (st.ref.known[id]) return;
   const row = derive().ref.rows[r];
   if (!row.complete) { say('ref', x.dropped ? MSG.rowFirst : MSG.needDrop); return; }
-  if (!row.ready) { say('ref', MSG.needHeat(x.heat)); return; }
+  if (!row.ready) { say('ref', x.heat >= 1 ? MSG.heatRest : MSG.needHeat(x.heat)); return; }
   if (x.change === 'none') { say('ref', MSG.wrong(x.name)); return; }
-  act('ref', () => { st.ref.known[id] = true; ui.found = id; });
+  act('ref', () => { st.ref.known[id] = true; ui.found = id; if (innerWidth <= 860 && CFG.ROWS.every(k => st.ref.known[k])) st.sel.ref = null; });   // 좁은 화면: 다 찾으면 칸 정보 창을 닫아 「02 음식물 검사로」가 보이게
   announce(GUIDE.ref({ k: 'found', id })); fly(r, c, id);
 }
 function fly(r, c, id) {
@@ -3324,7 +3363,7 @@ function judge(r, c, m) {
   const x = cell('test', r, c), cur = st.sel.test; if (!x.canJudge) { say('test', x.locked ? MSG.locked : !x.food ? MSG.noFood : !x.dropped ? MSG.needDrop : MSG.needHeat(x.heat)); return; }
   act('test', () => { st.test.judge[x.id] = m; ui.cmp = null; });
   announce(`${fshort(x.food)} ${infoOf(r).name} 칸 판정 ${MARK_CH[m]} ${MARK_KO[m]}`);
-  const nx = Model.nextInRow(derive().test, r, c); if (cur && nx) st.sel.test = nx;
+  const nx = Model.nextCell(derive().test, r, c); if (cur) { st.sel.test = nx; touch(true); setTimeout(() => { if (nx) reveal('test'); else if (innerWidth <= 860) S.test.$('.nt-acts').scrollIntoView({ block: 'center', behavior: SS.REDUCED ? 'auto' : 'smooth' }); }, 60); }
   if (document.activeElement && document.activeElement.closest('.nt-table')) focusCell((nx || { r, c }).r, (nx || { r, c }).c);
 }
 function compare() {
@@ -3494,14 +3533,14 @@ function render() {
 }
 function strip(m, v, sel) {
   const e = S[m].$('.nt-strip'), x = sel ? v.cells[sel.r][sel.c] : null, on = !!(x && x.food);
-  e.classList.toggle('on', on); e.hidden = m === 'test' && !!v.pending && !on;
+  e.classList.toggle('on', on); e.hidden = m === 'test' && !!v.pending;
   const who = e.querySelector('.nt-who'), info = e.querySelector('.nt-cmpc');
   if (!on) { setH(e.querySelector('.nt-sec'), ''); setT(who, ''); setH(info, m === 'ref' ? '칸을 누르면 여기에서 옆모습을 볼 수 있어요.' : '칸을 누르면 여기에서 기준 색과 견주어 볼 수 있어요.'); }
   else {
     const q = V.chips[x.reagent], nm = t => `<em>${t}</em>`, sw = h => `<i class="sw" style="background:${h}"></i>`;
     const now = x.layer ? x.layer.hex : x.bead ? x.tint : x.hex;
     setH(e.querySelector('.nt-sec'), Scenes.section(x)); setH(who, `<b>${fshort(x.food)}</b> · ${useHtml(x.r)}`);
-    setH(info, !x.dropped ? MSG.needDrop : !x.ready ? `<span class="num">${MSG.needHeat(x.heat)}</span>` : `${q.known ? `<span>기준: 반응 전 ${sw(q.before)}${nm(q.beforeName)} → 반응 뒤 ${sw(q.after)}${nm(q.afterName)}</span>` : m === 'test' ? `<span class="hint">${MSG.noKnown}</span>` : ''} <span class="now">지금 ${sw(now)}${st.names ? nm(x.name) : ''}</span>`);
+    setH(info, !x.dropped ? MSG.needDrop : !x.ready ? `<span class="num">${MSG.needHeat(x.heat)}</span>` : `${q.known ? `<span>기준: 반응 전 ${sw(q.before)}${nm(q.beforeName)} → 반응 뒤 ${sw(q.after)}${nm(q.afterName)}</span>` : m === 'test' ? `<span class="hint">${MSG.noKnown}</span>` : ''} <span class="now">지금 ${sw(now)}${st.names ? nm(x.name) : ''}</span>${x.match ? ` <span>대표 결과: ${MARK_CH[x.actual]} ${MARK_KO[x.actual]}</span>` : ''}`);
   }
   if (m === 'test') $$('.nt-judge button', e).forEach(b => { b.disabled = !on || !x.canJudge; at(b, 'aria-pressed', !!(on && x.mine === b.dataset.m)); });
 }
@@ -3509,14 +3548,14 @@ function renderTest(v, sel, hover) {
   const s = S.test, T = st.test, foc = sel || hover;
   $$('.nt-food[data-food]', s.root).forEach(b => { const on = T.cols.includes(b.dataset.food); b.classList.toggle('used', on); at(b, 'aria-disabled', on); });
   s.rm.forEach((b, i) => { const f = T.cols[i + 1]; b.hidden = !f; if (f) at(b, 'aria-label', `${fshort(f)} 빼기`); b.title = '빼기'; });
-  const p = s.$('.nt-predict'), f = v.pending; p.hidden = !f || !!sel;
+  const p = s.$('.nt-predict'), f = v.pending; p.hidden = !f;
   if (f) { const q = T.predict[f] || {}; setH(p.querySelector('.nt-who'), `<b>${fshort(f)}</b>에 들어 있을 것 같은 영양소`); $$('.nt-pchip', p).forEach(b => at(b, 'aria-pressed', !!q[b.dataset.p])); p.querySelector('[data-act="pdone"]').disabled = !Nutrients.KEYS.some(k => q[k]); }
   $$('.nt-table [data-c]', s.root).forEach(h => { const c = +h.dataset.c; setT(h, T.cols[c] ? fshort(T.cols[c]) : '—'); h.classList.toggle('hl', !!foc && foc.c === c); });
   $$('.nt-table [data-r]', s.root).forEach(h => h.classList.toggle('hl', !!foc && foc.r === +h.dataset.r));
   v.cells.flat().forEach((x, i) => {
     const b = s.cells[i], is = q => !!q && q.r === x.r && q.c === x.c, P = x.food && v.cols[x.c].guessed ? v.cols[x.c].predict : null;
     b.classList.toggle('sel', is(sel)); b.classList.toggle('hov', is(hover)); b.classList.toggle('off', !x.food); at(b, 'data-match', x.match || '');
-    b.children[0].className = P ? (P[x.key] ? 'pd on' : 'pd') : 'pd none';
+    b.children[0].className = P && P[x.key] ? 'pd on' : 'pd none';
     const d = x.mine ? Scenes.markPath(x.mine, 7.4) : ''; at(b.children[1].firstChild, 'd', d);
     const w = b.children[2]; w.style.display = x.dropped ? '' : 'none'; w.style.background = x.dropped ? (x.layer ? x.layer.hex : x.bead ? x.tint : x.hex) : '';
     setH(b.children[3], x.match === 'same' ? icon('check') : x.match ? `${x.match === 'depth' ? '~ ' : ''}${MARK_CH[x.actual]}` : '');
